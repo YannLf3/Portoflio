@@ -76,7 +76,7 @@
             </section>
 
             <!-- 4. Données personnelles & Cookies -->
-            <section class="flex flex-col gap-4">
+            <section id="donnees-personnelles" class="flex flex-col gap-4 scroll-mt-24">
                 <h2 class="text-lg font-medium text-foreground">4. Données personnelles (RGPD) et Cookies</h2>
                 <p>
                     Dans le cadre de l'utilisation de ce site, et notamment via les liens de contact (email, téléphone),
@@ -96,8 +96,14 @@
                             class="text-foreground hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
                 </p>
                 <p>
+                    <strong>Durée de conservation :</strong> Les données échangées lors d'une prise de contact sont
+                    conservées au maximum 3 ans à compter du dernier échange, puis supprimées.
+                </p>
+                <p>
                     <strong>Cookies :</strong> Ce site n'utilise actuellement aucun traceur ou cookie non essentiel à
                     son fonctionnement technique. Par conséquent, aucun bandeau de consentement préalable n'est requis.
+                    Vous pouvez à tout moment consulter et gérer vos choix via le lien « Gérer mes cookies » présent
+                    en bas de chaque page.
                 </p>
             </section>
 
