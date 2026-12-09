@@ -59,8 +59,8 @@ header('Cross-Origin-Opener-Policy: same-origin');
 header(
     "Content-Security-Policy: default-src 'self'; "
     . "script-src 'self' 'nonce-" . CSP_NONCE . "'; "
-    . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    . "font-src 'self' https://fonts.gstatic.com; "
+    . "style-src 'self' 'unsafe-inline'; "
+    . "font-src 'self'; "
     . "img-src 'self' data: https://images.unsplash.com; "
     . "media-src 'self'; connect-src 'self'; object-src 'none'; "
     . "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

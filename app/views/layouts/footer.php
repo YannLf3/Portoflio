@@ -81,7 +81,7 @@
     <span class="cursor__label"></span>
 </div>
 
-<script src="/js/main.js?v=20261025"></script>
+<script src="/js/main.js?v=20261115b"></script>
 <script src="/js/nav-menu.js?v=20261025" defer></script>
 <script src="/js/mobile-cta.js?v=20261025" defer></script>
 <script src="/js/animations.js?v=20261025" defer></script>

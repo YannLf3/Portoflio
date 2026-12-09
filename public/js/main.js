@@ -29,11 +29,11 @@
 
     /** Lignes de log et instant d'apparition de chacune (ms depuis le chargement). */
     M.logs = [
-        {text: '> INITIALIZING PORTFOLIO_CORE v2.0...', delay: 200},
-        {text: '> LOADING ASSETS & GRAPHIC_ENGINE...', delay: 700},
-        {text: '> MOUNTING COMPONENTS [HERO, PROJECTS, GALLERY]...', delay: 1300},
-        {text: '> OPTIMIZING LIGHTROOM_PRESETS & STACK...', delay: 1900},
-        {text: '> SYSTEM READY. LAUNCHING INTERFACE...', delay: 2500}
+        {text: '> INITIALIZING PORTFOLIO_CORE v2.0...', delay: 100},
+        {text: '> LOADING ASSETS & GRAPHIC_ENGINE...', delay: 300},
+        {text: '> MOUNTING COMPONENTS [HERO, PROJECTS, GALLERY]...', delay: 500},
+        {text: '> OPTIMIZING LIGHTROOM_PRESETS & STACK...', delay: 700},
+        {text: '> SYSTEM READY. LAUNCHING INTERFACE...', delay: 900}
     ];
 
     /** Délais de fermeture (ms) : pause après la dernière ligne, puis durée de la remontée. */
@@ -41,8 +41,8 @@
     M.closed = false;
 
     M.timing = {
-        closeDelay: 800,
-        hideDelay: 700
+        closeDelay: 250,
+        hideDelay: 400
     };
 
     /**

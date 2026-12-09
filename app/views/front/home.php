@@ -68,14 +68,47 @@
                 <img src="<?= htmlspecialchars($avatar) ?>" alt="Portrait de Yann Le Flohic" width="1200" height="1200"
                      class="w-full h-full object-contain pointer-events-none select-none">
             <?php else: ?>
-                <video autoplay loop muted playsinline poster="/assets/before-video.webp" width="1280" height="720"
-                       aria-hidden="true" data-motion-video
-                       class="w-full h-full object-contain pointer-events-none select-none">
-                    <source src="/assets/videos/animoji.mov" type="video/quicktime; codecs=hvc1">
-                    <source src="/assets/videos/animoji.webm" type="video/webm">
-                </video>
+                <div id="mac3d" class="absolute inset-0">
+                    <canvas id="mac3d-canvas" role="img"
+                            aria-label="MacBook Air en 3D, orientable à la souris ou au doigt"
+                            class="absolute inset-0 w-full h-full opacity-0 transition-opacity duration-700 cursor-grab touch-pan-y"></canvas>
+                    <video id="mac3d-fallback" loop muted playsinline preload="none" poster="/assets/before-video.webp" width="1280" height="720"
+                           aria-hidden="true" data-motion-video
+                           class="w-full h-full object-contain pointer-events-none select-none">
+                        <source src="/assets/videos/animoji.mov" type="video/quicktime; codecs=hvc1">
+                        <source src="/assets/videos/animoji.webm" type="video/webm">
+                    </video>
+                </div>
             <?php endif; ?>
         </div>
+
+        <?php if ($avatar === null): ?>
+            <script type="importmap" nonce="<?= CSP_NONCE ?>">
+                {
+                    "imports": {
+                        "three": "/js/vendor/three/three.module.min.js",
+                        "three/addons/": "/js/vendor/three/addons/"
+                    }
+                }
+            </script>
+            <script nonce="<?= CSP_NONCE ?>">
+                // three.js (~160 Ko) + mac3d.js ne bloquent plus le premier rendu : chargés quand le navigateur est au repos
+                (function () {
+                    function load() {
+                        var s = document.createElement('script');
+                        s.type = 'module';
+                        s.src = '/js/mac3d.js?v=20261115d';
+                        document.head.appendChild(s);
+                    }
+                    function schedule() {
+                        if ('requestIdleCallback' in window) requestIdleCallback(load, {timeout: 2000});
+                        else setTimeout(load, 1200);
+                    }
+                    if (document.readyState === 'complete') schedule();
+                    else window.addEventListener('load', schedule, {once: true});
+                })();
+            </script>
+        <?php endif; ?>
 
     </div>
 
