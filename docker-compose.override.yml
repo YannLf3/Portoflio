@@ -1,0 +1,5 @@
+services:
+  web:
+    volumes:
+      # Remplace le .env de production par la config locale dans le conteneur
+      - ./.env.docker:/var/www/html/.env:ro

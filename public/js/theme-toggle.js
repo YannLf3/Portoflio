@@ -1,49 +1,245 @@
-let btn_toggle_dev = document.getElementById("toggle-dev");
-let btn_toggle_photo = document.getElementById("toggle-photo");
-let theme_transition_overlay = document.getElementById("theme-transition-overlay");
+/**
+ * @file theme-toggle.js
+ * @description Bascule du double univers « Mode Dev » ↔ « Mode Photo ».
+ *
+ * - Interrupteur accessible : <button role="switch" aria-checked> (Espace / Entrée natifs).
+ * - Le mode est porté par l'attribut data-mode de <html> : tout le CSS (tokens sémantiques,
+ *   police des titres, galerie, curseur…) réagit à ce seul attribut.
+ * - Mémorisation dans localStorage ; le mode est réappliqué AVANT le premier rendu par le
+ *   script inline du <head> (header.php), ce fichier ne fait que synchroniser l'interrupteur.
+ * - Transition : View Transitions API (révélation circulaire depuis l'interrupteur + morphing
+ *   des photos de la galerie). Repli : onde #theme-transition-overlay. Rien en mouvement réduit.
+ * - Les autres scripts demandent un changement via l'événement `mode:request` (ex : commande
+ *   `theme photo` du terminal), sans dépendre du markup de l'interrupteur.
+ *
+ * Architecture M/V/C. Chargé (synchrone) juste après l'interrupteur, dans header.php.
+ */
 
-//au click on doit cibler le body qui contient le data-mode="dev" et le changer en photo et inversement si on clique sur dev
-btn_toggle_dev.addEventListener("click", () => {
-    theme_transition_overlay.classList.add("active");
-    document.documentElement.setAttribute("data-mode", "dev");
+// IIFE : M, V et C restent privés (pas de collision avec les autres scripts classiques).
+(() => {
+    'use strict';
 
-    // Tes classes de boutons
-    btn_toggle_dev.classList.remove("text-muted-foreground");
-    btn_toggle_dev.classList.add("text-accent-contrast", "bg-accent", "shadow-sm", "scale-95", "shadow-lg", "shadow-accent/20");
-    btn_toggle_photo.classList.remove("text-accent-contrast", "bg-accent", "shadow-sm", "scale-95", "shadow-lg", "shadow-accent/20");
-    btn_toggle_photo.classList.add("text-muted-foreground");
+    /* =======================================================================
+       M — MODÈLE
+       ======================================================================= */
+    const M = {};
 
-    // 1. Attendre la fin de l'expansion de l'onde (700ms)
-    setTimeout(() => {
-        // 2. Faire un fondu de sortie de l'overlay (il reste grand mais devient transparent)
-        theme_transition_overlay.style.opacity = "0";
+    /** Modes disponibles (le premier est le mode par défaut). */
+    M.modes = ['dev', 'photo'];
 
-        // 3. Une fois le fondu terminé (400ms plus tard), on retire .active en secret
+    /** Clé de mémorisation (partagée avec le script inline du <head>). */
+    M.storageKey = 'portfolio-mode';
+
+    /** Mode courant. */
+    M.current = 'dev';
+
+    /** Durée de la révélation circulaire (ms). */
+    M.revealDuration = 750;
+
+    /**
+     * Ramène une valeur quelconque à un mode valide.
+     * @param {*} mode
+     * @returns {'dev'|'photo'}
+     */
+    M.normalize = function (mode) {
+        return this.modes.includes(mode) ? mode : this.modes[0];
+    };
+
+    /**
+     * Mode opposé au mode courant.
+     * @returns {'dev'|'photo'}
+     */
+    M.other = function () {
+        return this.current === 'dev' ? 'photo' : 'dev';
+    };
+
+    /**
+     * Définit le mode courant et le mémorise.
+     * try/catch : localStorage peut être bloqué (navigation privée stricte, cookies refusés).
+     * @param {'dev'|'photo'} mode
+     * @returns {void}
+     */
+    M.set = function (mode) {
+        this.current = this.normalize(mode);
+        try {
+            localStorage.setItem(this.storageKey, this.current);
+        } catch (error) {
+            // Mémorisation impossible : la bascule fonctionne quand même pour la page courante
+        }
+    };
+
+    /* =======================================================================
+       V — VUE
+       ======================================================================= */
+    const V = {};
+
+    V.root = document.documentElement;
+
+    V.switchEl = null;
+
+    V.overlay = null;
+
+    /**
+     * Récupère l'interrupteur et l'overlay de repli, puis déclare les écouteurs :
+     * clic sur l'interrupteur, demandes externes (mode:request).
+     * @param {{onToggle:Function, onRequest:Function}} handlers
+     * @returns {boolean} false si l'interrupteur est absent (aucun écouteur déclaré).
+     */
+    V.init = function (handlers) {
+        this.switchEl = document.getElementById('mode-switch');
+        this.overlay = document.getElementById('theme-transition-overlay');
+        if (!this.switchEl) return false;
+
+        this.switchEl.addEventListener('click', handlers.onToggle);
+        document.addEventListener('mode:request', handlers.onRequest);
+        return true;
+    };
+
+    /**
+     * @returns {string} Mode actuellement appliqué sur <html>.
+     */
+    V.readMode = function () {
+        return this.root.dataset.mode;
+    };
+
+    /**
+     * Applique un mode : attribut data-mode (CSS) + état ARIA de l'interrupteur.
+     * @param {'dev'|'photo'} mode
+     * @returns {void}
+     */
+    V.render = function (mode) {
+        this.root.dataset.mode = mode;
+        this.switchEl.setAttribute('aria-checked', String(mode === 'photo'));
+    };
+
+    /**
+     * @returns {boolean} true si l'utilisateur préfère réduire les animations.
+     */
+    V.prefersReducedMotion = function () {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+
+    /**
+     * @returns {boolean} true si la View Transitions API est disponible.
+     */
+    V.supportsViewTransition = function () {
+        return typeof document.startViewTransition === 'function';
+    };
+
+    /**
+     * Centre de l'interrupteur dans le viewport (origine de la révélation circulaire).
+     * @returns {{x:number, y:number}}
+     */
+    V.getOrigin = function () {
+        const rect = this.switchEl.getBoundingClientRect();
+        return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2};
+    };
+
+    /**
+     * Bascule avec la View Transitions API : le navigateur capture l'ancien état, applique
+     * la mise à jour, puis on révèle le nouvel état par un cercle qui grandit depuis l'origine.
+     * Les photos de la galerie (view-transition-name dédié) se déplacent seules vers leur
+     * nouvelle place dans la mise en page magazine.
+     * @param {Function} update - Mise à jour du DOM (application du mode).
+     * @param {{x:number, y:number}} origin - Origine du cercle.
+     * @param {number} duration - Durée (ms).
+     * @returns {void}
+     */
+    V.transitionWithViewTransition = function (update, origin, duration) {
+        const transition = document.startViewTransition(update);
+        transition.ready.then(() => {
+            // Rayon final = distance jusqu'au coin le plus éloigné : le cercle couvre tout l'écran
+            const radius = Math.hypot(
+                Math.max(origin.x, window.innerWidth - origin.x),
+                Math.max(origin.y, window.innerHeight - origin.y)
+            );
+            this.root.animate(
+                {clipPath: [`circle(0px at ${origin.x}px ${origin.y}px)`, `circle(${radius}px at ${origin.x}px ${origin.y}px)`]},
+                {duration, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)'}
+            );
+        }).catch(() => {
+            // Transition annulée (onglet masqué, nouvelle bascule rapide) : le DOM est déjà à jour
+        });
+    };
+
+    /**
+     * Bascule de repli : onde colorée (#theme-transition-overlay) partant de l'interrupteur.
+     * Séquence : expansion (500 ms) → fondu (300 ms) → remise à zéro invisible.
+     * @param {Function} update - Mise à jour du DOM.
+     * @param {{x:number, y:number}} origin - Origine de l'onde.
+     * @returns {void}
+     */
+    V.transitionWithOverlay = function (update, origin) {
+        if (!this.overlay) {
+            update();
+            return;
+        }
+        this.overlay.style.setProperty('--ripple-x', `${origin.x}px`);
+        this.overlay.style.setProperty('--ripple-y', `${origin.y}px`);
+        this.overlay.classList.add('active');
+        update();
+
         setTimeout(() => {
-            theme_transition_overlay.classList.remove("active");
-            theme_transition_overlay.style.opacity = ""; // On remet l'attribut à l'état initial
-        }, 300);
+            this.overlay.style.opacity = '0';
+            setTimeout(() => {
+                this.overlay.classList.remove('active');
+                this.overlay.style.opacity = '';
+            }, 300);
+        }, 500);
+    };
 
-    }, 500);
-});
+    /* =======================================================================
+       C — CONTRÔLEUR
+       ======================================================================= */
+    const C = {};
 
-btn_toggle_photo.addEventListener("click", () => {
-    theme_transition_overlay.classList.add("active");
-    document.documentElement.setAttribute("data-mode", "photo");
+    /**
+     * Point d'entrée : synchronise l'interrupteur avec le mode déjà appliqué par le <head>.
+     * @returns {void}
+     */
+    C.init = function () {
+        if (!V.init({onToggle: C.handler_toggle, onRequest: C.handler_request})) return;
+        M.current = M.normalize(V.readMode());
+        V.render(M.current);
+    };
 
-    // Tes classes de boutons
-    btn_toggle_photo.classList.remove("text-muted-foreground");
-    btn_toggle_photo.classList.add("text-accent-contrast", "bg-accent", "shadow-sm", "scale-95", "shadow-lg", "shadow-accent/20");
-    btn_toggle_dev.classList.remove("text-accent-contrast", "bg-accent", "shadow-sm", "scale-95", "shadow-lg", "shadow-accent/20");
-    btn_toggle_dev.classList.add("text-muted-foreground");
+    /**
+     * Clic sur l'interrupteur : passage au mode opposé.
+     * @returns {void}
+     */
+    C.handler_toggle = function () {
+        C.switchTo(M.other());
+    };
 
-    setTimeout(() => {
-        theme_transition_overlay.style.opacity = "0";
+    /**
+     * Demande externe (CustomEvent « mode:request », detail.mode = 'dev' | 'photo').
+     * @param {CustomEvent} e
+     * @returns {void}
+     */
+    C.handler_request = function (e) {
+        C.switchTo(e.detail?.mode);
+    };
 
-        setTimeout(() => {
-            theme_transition_overlay.classList.remove("active");
-            theme_transition_overlay.style.opacity = "";
-        }, 300);
+    /**
+     * Change de mode avec la meilleure transition disponible.
+     * @param {*} requested - Mode demandé.
+     * @returns {void}
+     */
+    C.switchTo = function (requested) {
+        const mode = M.normalize(requested);
+        if (mode === M.current) return;
 
-    }, 500);
-});
+        M.set(mode);
+        const update = () => V.render(mode);
+
+        if (V.prefersReducedMotion()) {
+            update();
+        } else if (V.supportsViewTransition()) {
+            V.transitionWithViewTransition(update, V.getOrigin(), M.revealDuration);
+        } else {
+            V.transitionWithOverlay(update, V.getOrigin());
+        }
+    };
+
+    C.init();
+})();
