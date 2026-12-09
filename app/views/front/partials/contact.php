@@ -105,4 +105,18 @@
 
     </div>
 
+    <!-- Information RGPD (art. 13) : collecte des données via les moyens de contact -->
+    <p id="contact-rgpd" class="max-w-3xl text-xs leading-relaxed text-muted-foreground border-l-2 border-border-strong pl-4">
+        <strong class="text-foreground">Vos données personnelles :</strong>
+        les informations que vous me transmettez en me contactant (nom, adresse email, numéro de téléphone,
+        contenu du message) sont collectées par Yann Le Flohic, responsable du traitement, dans le seul but de
+        répondre à votre demande et d'échanger sur votre projet. Elles ne sont ni revendues ni cédées à des tiers
+        et sont conservées au maximum 3 ans après notre dernier échange. Seule votre adresse email (ou votre
+        numéro) est nécessaire pour vous répondre ; les autres informations sont facultatives.
+        Vous disposez d'un droit d'accès, de rectification, d'opposition et de suppression en écrivant à
+        <a href="mailto:yann.lfhc@icloud.com" class="text-foreground hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
+        En savoir plus :
+        <a href="/mentions-legales#donnees-personnelles" class="text-foreground underline hover:text-accent transition-colors">politique de confidentialité</a>.
+    </p>
+
 </section>
