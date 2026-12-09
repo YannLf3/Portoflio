@@ -80,6 +80,19 @@
     };
 
     /**
+     * Efface les préférences conservées dans les stockages locaux du navigateur.
+     * @returns {void}
+     */
+    M.clearPreferences = function () {
+        try {
+            localStorage.clear();
+        } catch (error) {}
+        try {
+            sessionStorage.clear();
+        } catch (error) {}
+    };
+
+    /**
      * @returns {boolean} true si le navigateur demande de ne pas être suivi (DNT ou GPC).
      */
     M.hasPrivacySignal = function () {
@@ -157,19 +170,67 @@
     const V = {};
 
     V.banner = null;
+    V.cookieDialog = null;
+    V.cookieStatus = null;
 
     /**
      * Point d'entrée de la Vue : récupère le bandeau et déclare les écouteurs (délégation sur le document).
-     * @param {{onClick:Function, onOpen:Function, onTrack:Function, onScroll:Function, onVisibility:Function}} handlers
+     * @param {{onClick:Function, onOpen:Function, onTrack:Function, onScroll:Function, onVisibility:Function, onCookieBackdrop:Function}} handlers
      * @returns {void}
      */
     V.init = function (handlers) {
         this.banner = document.getElementById('consent-banner');
+        this.cookieDialog = document.getElementById('cookie-settings');
+        this.cookieStatus = document.getElementById('cookie-settings-status');
         document.addEventListener('click', handlers.onClick);
         document.addEventListener('consent:open', handlers.onOpen);
         document.addEventListener('track:event', handlers.onTrack);
         window.addEventListener('scroll', handlers.onScroll, {passive: true});
         document.addEventListener('visibilitychange', handlers.onVisibility);
+        this.cookieDialog?.addEventListener('click', handlers.onCookieBackdrop);
+    };
+
+    /**
+     * Action de gestion des préférences annoncée par le bouton visé.
+     * @param {EventTarget} target
+     * @returns {'open'|'close'|'reset'|null}
+     */
+    V.cookieActionFrom = function (target) {
+        const button = target instanceof Element ? target.closest('[data-cookie-action]') : null;
+        return button ? button.dataset.cookieAction : null;
+    };
+
+    /**
+     * Ouvre la fenêtre de gestion des préférences.
+     * @returns {void}
+     */
+    V.openCookieSettings = function () {
+        if (this.cookieDialog && !this.cookieDialog.open) this.cookieDialog.showModal();
+    };
+
+    /**
+     * Ferme la fenêtre de gestion des préférences.
+     * @returns {void}
+     */
+    V.closeCookieSettings = function () {
+        if (this.cookieDialog?.open) this.cookieDialog.close();
+    };
+
+    /**
+     * @param {EventTarget} target
+     * @returns {boolean} true si le clic vise le fond de la fenêtre.
+     */
+    V.isCookieBackdropTarget = function (target) {
+        return target === this.cookieDialog;
+    };
+
+    /**
+     * Affiche le résultat de la réinitialisation des préférences.
+     * @param {string} message
+     * @returns {void}
+     */
+    V.renderCookieStatus = function (message) {
+        if (this.cookieStatus) this.cookieStatus.textContent = message;
     };
 
     /**
@@ -287,7 +348,8 @@
             onOpen: C.handler_open,
             onTrack: C.handler_trackEvent,
             onScroll: C.handler_scroll,
-            onVisibility: C.handler_visibility
+            onVisibility: C.handler_visibility,
+            onCookieBackdrop: C.handler_cookieBackdrop
         });
 
         // Signal de vie privée du navigateur : refus implicite, aucun bandeau, aucune mesure
@@ -353,6 +415,23 @@
      * @returns {void}
      */
     C.handler_click = function (ev) {
+        const cookieAction = V.cookieActionFrom(ev.target);
+        if (cookieAction === 'open') {
+            V.renderCookieStatus('');
+            V.openCookieSettings();
+            return;
+        }
+        if (cookieAction === 'close') {
+            V.closeCookieSettings();
+            return;
+        }
+        if (cookieAction === 'reset') {
+            M.clearPreferences();
+            C.applyChoice('denied');
+            V.renderCookieStatus('La mesure d’audience est refusée.');
+            return;
+        }
+
         const choice = V.choiceFrom(ev.target);
         if (choice) {
             C.applyChoice(choice);
@@ -379,6 +458,15 @@
         if (choice === 'denied') M.stopMeasuring();
         // Un signal DNT/GPC l'emporte sur l'acceptation : aucune mesure envoyée
         if (choice === 'granted' && previous !== 'granted' && !M.hasPrivacySignal()) C.startMeasuring();
+    };
+
+    /**
+     * Ferme la fenêtre de gestion si le clic vise son fond.
+     * @param {MouseEvent} ev
+     * @returns {void}
+     */
+    C.handler_cookieBackdrop = function (ev) {
+        if (V.isCookieBackdropTarget(ev.target)) V.closeCookieSettings();
     };
 
     /**

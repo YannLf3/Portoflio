@@ -15,6 +15,14 @@
                 <a href="/politique-de-confidentialite" class="inline-block py-1.5 hover:text-foreground transition-colors duration-200">
                     Confidentialité
                 </a>
+                <button type="button" data-cookie-action="open"
+                        class="uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors duration-200"
+                        aria-haspopup="dialog" aria-controls="cookie-settings">
+                    Gérer mes cookies
+                </button>
+                <a href="/admin/login" class="hover:text-accent transition-colors duration-200">
+                    ADMIN
+                </a>
                 <a href="/cgv" class="inline-block py-1.5 hover:text-foreground transition-colors duration-200">
                     CGV
                 </a>
@@ -33,6 +41,48 @@
     <span>terminal</span>
     <kbd class="cli-launcher__kbd" data-cli-shortcut>Ctrl K</kbd>
 </button>
+
+<dialog id="cookie-settings" aria-labelledby="cookie-settings-title"
+        class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border-strong bg-background-2 p-6 font-mono text-xs text-muted-foreground backdrop:bg-black/60">
+    <div class="flex flex-col gap-4">
+        <h2 id="cookie-settings-title" class="text-sm uppercase tracking-widest text-foreground">Gérer mes cookies</h2>
+        <p class="leading-relaxed">
+            Ce site ne dépose aucun cookie publicitaire ou de mesure d'audience. La mesure d'audience maison,
+            sans cookie, n'est activée qu'après votre accord explicite. Votre choix est conservé dans le stockage
+            local de votre navigateur pendant six mois.
+        </p>
+        <ul class="flex flex-col divide-y divide-border-strong border-y">
+            <li class="flex items-center justify-between gap-4 py-3">
+                <span>Strictement nécessaires (fonctionnement du site)</span>
+                <span class="text-foreground">Toujours actifs</span>
+            </li>
+            <li class="flex items-center justify-between gap-4 py-3">
+                <span>Cookies de mesure d'audience / publicité / réseaux sociaux</span>
+                <span class="text-foreground">Aucun</span>
+            </li>
+        </ul>
+        <p class="leading-relaxed">
+            Le bouton ci-dessous refuse la mesure d'audience et réinitialise les autres préférences conservées dans le
+            stockage local de votre navigateur.
+        </p>
+        <p id="cookie-settings-status" class="text-accent" role="status" aria-live="polite"></p>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <a href="/mentions-legales#donnees-personnelles" class="underline hover:text-foreground transition-colors">
+                Politique de confidentialité
+            </a>
+            <div class="flex gap-2">
+                <button type="button" data-cookie-action="reset"
+                        class="rounded-full border border-border-strong px-4 py-2 uppercase cursor-pointer hover:border-accent hover:text-foreground transition-colors">
+                    Tout refuser / effacer
+                </button>
+                <button type="button" data-cookie-action="close"
+                        class="rounded-full bg-accent px-4 py-2 uppercase text-accent-contrast cursor-pointer">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+</dialog>
 
 <dialog id="cli" class="cli" closedby="any" aria-labelledby="cli-title">
     <div class="cli__bar">
