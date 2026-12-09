@@ -83,7 +83,7 @@
 
     <link rel="preload" href="/fonts/archivo-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/style.css?v=20261209">
+    <link rel="stylesheet" href="/css/style.css?v=20261209c">
 
     <script nonce="<?= CSP_NONCE ?>">
         // Exécuté AVANT le premier rendu :
@@ -116,7 +116,7 @@
      class="flex flex-col justify-between p-6 font-mono text-xs md:text-sm text-zinc-400 select-none transition-all duration-700 ease-in-out">
 
     <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
-        <span class="text-zinc-500 text-xs">yann@portfolio:~ (zsh)</span>
+        <span class="text-zinc-400 text-xs">yann@portfolio:~ (zsh)</span>
         <button type="button" id="loader-skip"
                 class="px-3 py-1.5 rounded-full border border-zinc-700 text-zinc-300 hover:border-accent hover:text-accent text-xs uppercase tracking-wider">
             Passer
@@ -126,7 +126,7 @@
     <div class="my-auto max-w-xl mx-auto w-full space-y-2" id="terminal-logs">
     </div>
 
-    <div class="flex items-center justify-between border-t border-zinc-800 pt-4 text-zinc-500 text-xs">
+    <div class="flex items-center justify-between border-t border-zinc-800 pt-4 text-zinc-400 text-xs">
         <span>SYSTEM_STATUS: OK</span>
         <span id="loader-progress">0%</span>
     </div>

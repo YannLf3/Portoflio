@@ -7,7 +7,7 @@
 
         <div class="flex items-center gap-4">
             <span>DÉVELOPPÉ & DESIGNÉ MAISON</span>
-            <span class="text-border-strong">|</span>
+            <span class="hidden sm:block w-px h-3 bg-border-strong" aria-hidden="true"></span>
             <div class="flex flex-wrap items-center gap-4">
                 <a href="/mentions-legales" class="inline-block py-1.5 hover:text-foreground transition-colors duration-200">
                     Mentions Légales

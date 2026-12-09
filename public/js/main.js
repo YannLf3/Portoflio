@@ -129,7 +129,7 @@
     V.appendLog = function (text) {
         const line = document.createElement('div');
         line.className = 'flex items-center gap-2 text-accent';
-        line.innerHTML = `<span class="text-zinc-600">$</span> <span>${text}</span>`;
+        line.innerHTML = `<span class="text-zinc-400">$</span> <span>${text}</span>`;
         this.logsContainer.appendChild(line);
     };
 

@@ -549,13 +549,17 @@ html:not([data-mode="photo"]) .mode-dev-content,
     #cli,
     #cli *,
     #lightbox,
-    #lightbox * {
+    #lightbox *,
+    #cookie-settings,
+    #cookie-settings * {
         cursor: auto !important;
     }
 
     #cli button,
     #cli a,
-    #lightbox button {
+    #lightbox button,
+    #cookie-settings button,
+    #cookie-settings a {
         cursor: pointer !important;
     }
 
@@ -564,7 +568,8 @@ html:not([data-mode="photo"]) .mode-dev-content,
     }
 
     html:has(#cli[open]) #custom-cursor,
-    html:has(#lightbox[open]) #custom-cursor {
+    html:has(#lightbox[open]) #custom-cursor,
+    html:has(#cookie-settings[open]) #custom-cursor {
         opacity: 0 !important;
         visibility: hidden;
     }
@@ -827,7 +832,10 @@ html:has(#lightbox[open]) {
         font-weight: var(--font-weight-medium);
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        white-space: nowrap;
+        /* Mobile first : le libellé peut passer à la ligne (évite le débordement à 320px) */
+        max-width: 100%;
+        text-align: center;
+        white-space: normal;
         box-shadow: var(--_shadow);
         /* translate : animé par l'effet magnétique (style inline posé par animations.js) */
         transition: background-color 0.3s ease,
@@ -836,6 +844,12 @@ html:has(#lightbox[open]) {
         box-shadow 0.45s var(--ease-out-expo),
         translate 0.35s var(--ease-out-expo),
         scale 0.2s ease;
+    }
+
+    @media (min-width: 40rem) {
+        .btn-glow {
+            white-space: nowrap;
+        }
     }
 
     .btn-glow:hover,
