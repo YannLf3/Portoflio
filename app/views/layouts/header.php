@@ -83,7 +83,7 @@
 
     <link rel="preload" href="/fonts/archivo-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/dm-sans-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/style.css?v=20261115b">
+    <link rel="stylesheet" href="/css/style.css?v=20261209">
 
     <script nonce="<?= CSP_NONCE ?>">
         // Exécuté AVANT le premier rendu :
