@@ -20,7 +20,7 @@
                 <p>
                     Le responsable du traitement des données collectées sur ce site est <strong>Yann Le Flohic</strong>
                     (nom commercial YannLf3), Entrepreneur Individuel, dont les coordonnées figurent dans les
-                    <a href="/mentions-legales" class="text-foreground hover:text-accent transition-colors">mentions
+                    <a href="/mentions-legales" class="text-foreground underline underline-offset-4 hover:text-accent transition-colors">mentions
                         légales</a>.
                 </p>
             </section>
@@ -126,13 +126,13 @@
                     Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement,
                     d'opposition, de limitation et de portabilité de vos données. Pour les exercer, écrivez à
                     <a href="mailto:yann.lfhc@icloud.com"
-                       class="text-foreground hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
+                       class="text-foreground underline underline-offset-4 hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
                     Une réponse vous sera apportée dans un délai d'un mois.
                 </p>
                 <p>
                     Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès
                     de la CNIL (<a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer"
-                                   class="text-foreground hover:text-accent transition-colors">cnil.fr/fr/plaintes</a>).
+                                   class="text-foreground underline underline-offset-4 hover:text-accent transition-colors">cnil.fr/fr/plaintes</a>).
                 </p>
             </section>
 

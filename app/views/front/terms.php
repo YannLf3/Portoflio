@@ -100,7 +100,7 @@
                 <p>
                     Le traitement des données personnelles est décrit dans la
                     <a href="/politique-de-confidentialite"
-                       class="text-foreground hover:text-accent transition-colors">politique de confidentialité</a>.
+                       class="text-foreground underline underline-offset-4 hover:text-accent transition-colors">politique de confidentialité</a>.
                 </p>
             </section>
 

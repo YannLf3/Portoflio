@@ -36,7 +36,7 @@
 </footer>
 
 <button type="button" id="cli-launcher" class="cli-launcher"
-        aria-haspopup="dialog" aria-controls="cli" aria-expanded="false" aria-label="Ouvrir le terminal interactif">
+        aria-haspopup="dialog" aria-controls="cli" aria-expanded="false" aria-label="terminal, ouvrir le terminal interactif">
     <span class="cli-launcher__prompt" aria-hidden="true">&gt;_</span>
     <span>terminal</span>
     <kbd class="cli-launcher__kbd" data-cli-shortcut>Ctrl K</kbd>

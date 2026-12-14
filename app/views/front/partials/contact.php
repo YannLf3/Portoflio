@@ -126,7 +126,7 @@
         et sont conservées au maximum 3 ans après notre dernier échange. Seule votre adresse email (ou votre
         numéro) est nécessaire pour vous répondre ; les autres informations sont facultatives.
         Vous disposez d'un droit d'accès, de rectification, d'opposition et de suppression en écrivant à
-        <a href="mailto:yann.lfhc@icloud.com" class="text-foreground hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
+        <a href="mailto:yann.lfhc@icloud.com" class="text-foreground underline underline-offset-4 hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
         En savoir plus :
         <a href="/mentions-legales#donnees-personnelles" class="text-foreground underline hover:text-accent transition-colors">politique de confidentialité</a>.
     </p>

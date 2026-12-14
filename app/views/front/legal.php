@@ -86,7 +86,7 @@
                     Données (RGPD), vous disposez d'un droit d'accès, de rectification, d'opposition et de suppression
                     de vos données personnelles. Vous pouvez exercer ce droit en envoyant un message à l'adresse : <a
                             href="mailto:yann.lfhc@icloud.com"
-                            class="text-foreground hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
+                            class="text-foreground underline underline-offset-4 hover:text-accent transition-colors">yann.lfhc@icloud.com</a>.
                 </p>
                 <p>
                     <strong>Durée de conservation :</strong> Les données échangées lors d'une prise de contact sont
@@ -99,7 +99,7 @@
                     Vous pouvez à tout moment consulter et gérer vos choix via le lien « Gérer mes cookies » présent
                     en bas de chaque page.
                     Le détail figure dans la <a href="/politique-de-confidentialite"
-                                                class="text-foreground hover:text-accent transition-colors">politique
+                                                class="text-foreground underline underline-offset-4 hover:text-accent transition-colors">politique
                         de confidentialité</a>.
                 </p>
             </section>
